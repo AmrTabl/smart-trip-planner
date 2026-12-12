@@ -28,10 +28,16 @@ function applyChange(p, a) {
     case 'MOVE_ACTIVITY': {
       const item = p.activities.find((x) => x.id === a.id);
       if (!item) return p;
-      const moved = { ...item, dayId: a.dayId, version: item.version + 1, lastModifiedAt: a.now };
+      const moved = {
+        ...item,
+        dayId: a.dayId,
+        version: item.version + 1,
+        lastModifiedAt: a.now,
+      };
       const rest = p.activities.filter((x) => x.id !== a.id);
       const idx = a.beforeId ? rest.findIndex((x) => x.id === a.beforeId) : -1;
-      const list = idx < 0 ? [...rest, moved] : [...rest.slice(0, idx), moved, ...rest.slice(idx)];
+      const list =
+        idx < 0 ? [...rest, moved] : [...rest.slice(0, idx), moved, ...rest.slice(idx)];
       return { ...p, activities: list };
     }
     default:
@@ -48,7 +54,10 @@ export function tripReducer(state, action) {
     case 'SET_BUDGET':
       return {
         ...state,
-        present: { ...state.present, trip: { ...state.present.trip, budget: action.budget } },
+        present: {
+          ...state.present,
+          trip: { ...state.present.trip, budget: action.budget },
+        },
       };
     case 'SEED':
       return {
@@ -86,7 +95,12 @@ export function tripReducer(state, action) {
     default: {
       const next = applyChange(state.present, action);
       if (next === state.present) return state;
-      return { ...state, present: next, past: [...state.past.slice(-49), state.present], future: [] };
+      return {
+        ...state,
+        present: next,
+        past: [...state.past.slice(-49), state.present],
+        future: [],
+      };
     }
   }
 }

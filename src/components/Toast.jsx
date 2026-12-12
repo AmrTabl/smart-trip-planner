@@ -16,9 +16,17 @@ export default function Toast({ toast, onClose }) {
   return (
     <div aria-live="assertive" className="fixed bottom-4 right-4 z-50">
       {toast && (
-        <div role="status" className={`flex items-center gap-3 rounded px-4 py-2 shadow ${STYLES[toast.type]}`}>
+        <div
+          role="status"
+          className={`flex items-center gap-3 rounded px-4 py-2 shadow ${STYLES[toast.type]}`}
+        >
           <span>{toast.message}</span>
-          <button type="button" aria-label="Dismiss notification" className="font-bold underline" onClick={onClose}>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            className="font-bold underline"
+            onClick={onClose}
+          >
             Close
           </button>
         </div>

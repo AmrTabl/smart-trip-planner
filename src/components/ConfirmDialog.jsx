@@ -1,7 +1,12 @@
 import { useId } from 'react';
 import { useDialog } from '../utils/helpers';
 
-export default function ConfirmDialog({ message, confirmLabel = 'Delete', onConfirm, onCancel }) {
+export default function ConfirmDialog({
+  message,
+  confirmLabel = 'Delete',
+  onConfirm,
+  onCancel,
+}) {
   const ref = useDialog(onCancel);
   const id = useId();
   return (

@@ -91,9 +91,26 @@ export function makeInitialData() {
 
 // Generates 520 realistic activities (400 in the first column to exercise virtualization).
 export function generateSeed() {
-  const names = ['Unscheduled Ideas', 'Day 1: Cairo', 'Day 2: Giza', 'Day 3: Luxor', 'Day 4: Aswan'];
+  const names = [
+    'Unscheduled Ideas',
+    'Day 1: Cairo',
+    'Day 2: Giza',
+    'Day 3: Luxor',
+    'Day 4: Aswan',
+  ];
   const days = names.map(newDay);
-  const places = ['Khan el-Khalili', 'Pyramids', 'Nile cruise', 'Karnak Temple', 'Abu Simbel', 'Koshary Tahrir', 'Felucca ride', 'Old Cairo', 'Citadel', 'Philae Temple'];
+  const places = [
+    'Khan el-Khalili',
+    'Pyramids',
+    'Nile cruise',
+    'Karnak Temple',
+    'Abu Simbel',
+    'Koshary Tahrir',
+    'Felucca ride',
+    'Old Cairo',
+    'Citadel',
+    'Philae Temple',
+  ];
   const kinds = [
     ['Transit', 'Taxi to'],
     ['Food', 'Lunch near'],

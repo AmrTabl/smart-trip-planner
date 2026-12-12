@@ -19,7 +19,10 @@ export default function ActivityDetailModal({ activity, defaultDayId, onClose })
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const toggleTag = (t) =>
-    setForm({ ...form, tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : [...form.tags, t] });
+    setForm({
+      ...form,
+      tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : [...form.tags, t],
+    });
 
   const submit = (e) => {
     e.preventDefault();
@@ -77,7 +80,13 @@ export default function ActivityDetailModal({ activity, defaultDayId, onClose })
           <label htmlFor={`${id}-notes`} className="mb-1 block text-sm font-medium">
             Notes / description
           </label>
-          <textarea id={`${id}-notes`} className="input" rows={3} value={form.notes} onChange={set('notes')} />
+          <textarea
+            id={`${id}-notes`}
+            className="input"
+            rows={3}
+            value={form.notes}
+            onChange={set('notes')}
+          />
         </div>
         {field('duration', 'Duration (minutes)', { type: 'number', min: 1 })}
         {field('cost', 'Estimated cost (L.E.)', { type: 'number', min: 0, step: '0.01' })}
@@ -85,7 +94,12 @@ export default function ActivityDetailModal({ activity, defaultDayId, onClose })
           <label htmlFor={`${id}-day`} className="mb-1 block text-sm font-medium">
             Day
           </label>
-          <select id={`${id}-day`} className="input" value={form.dayId} onChange={set('dayId')}>
+          <select
+            id={`${id}-day`}
+            className="input"
+            value={form.dayId}
+            onChange={set('dayId')}
+          >
             {days
               .filter((d) => !d.archived)
               .map((d) => (
@@ -99,7 +113,11 @@ export default function ActivityDetailModal({ activity, defaultDayId, onClose })
           <legend className="mb-1 text-sm font-medium">Category tags</legend>
           {TAGS.map((t) => (
             <label key={t} className="mr-3 inline-flex items-center gap-1 text-sm">
-              <input type="checkbox" checked={form.tags.includes(t)} onChange={() => toggleTag(t)} />
+              <input
+                type="checkbox"
+                checked={form.tags.includes(t)}
+                onChange={() => toggleTag(t)}
+              />
               {t}
             </label>
           ))}

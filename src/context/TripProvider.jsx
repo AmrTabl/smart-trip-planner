@@ -1,8 +1,23 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { initialState, tripReducer } from './tripReducer';
 import { pushMutation } from '../services/api';
 import { loadQueue, loadTrip, saveQueue, saveTrip } from '../services/storage';
-import { generateSeed, makeInitialData, newActivity, newDay, uid } from '../utils/helpers';
+import {
+  generateSeed,
+  makeInitialData,
+  newActivity,
+  newDay,
+  uid,
+} from '../utils/helpers';
 
 const TripContext = createContext(null);
 
@@ -41,7 +56,10 @@ export function TripProvider({ children }) {
     if (state.hydrated) saveTrip(state.present);
   }, [state.present, state.hydrated]);
 
-  const notify = useCallback((message, type = 'info') => setToast({ id: uid(), message, type }), []);
+  const notify = useCallback(
+    (message, type = 'info') => setToast({ id: uid(), message, type }),
+    [],
+  );
   const dismissToast = useCallback(() => setToast(null), []);
   const announce = useCallback((m) => setAnnouncement(m), []);
 
@@ -153,7 +171,10 @@ export function TripProvider({ children }) {
         if (!item) return;
         const now = Date.now();
         const entity = { ...item, dayId, version: item.version + 1, lastModifiedAt: now };
-        act({ type: 'MOVE_ACTIVITY', id, dayId, beforeId, now }, mut('activity', 'update', entity));
+        act(
+          { type: 'MOVE_ACTIVITY', id, dayId, beforeId, now },
+          mut('activity', 'update', entity),
+        );
         announce(`Moved ${item.title} to ${dayName(dayId)}`);
       },
       setBudget: (budget) => dispatch({ type: 'SET_BUDGET', budget }),
@@ -178,7 +199,8 @@ export function TripProvider({ children }) {
         return;
       }
       const entity = { ...mutation.entity, version: server.version + 1 };
-      if (mutation.op !== 'delete') dispatch({ type: 'APPLY_SERVER', kind: mutation.kind, entity });
+      if (mutation.op !== 'delete')
+        dispatch({ type: 'APPLY_SERVER', kind: mutation.kind, entity });
       try {
         await pushMutation({ ...mutation, entity }, true);
         notify('Your version was kept.', 'success');
@@ -204,7 +226,17 @@ export function TripProvider({ children }) {
       announcement,
       pending,
     }),
-    [state, actions, toast, notify, dismissToast, conflict, resolveConflict, announcement, pending],
+    [
+      state,
+      actions,
+      toast,
+      notify,
+      dismissToast,
+      conflict,
+      resolveConflict,
+      announcement,
+      pending,
+    ],
   );
 
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;

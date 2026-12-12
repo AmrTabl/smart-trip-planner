@@ -16,7 +16,10 @@ export const handlers = [
         title: `${entity.title} (server)`,
         version: entity.version + 1,
         lastModifiedAt: Date.now(),
-        ...(entity.cost !== undefined && { cost: entity.cost + 50, duration: entity.duration + 15 }),
+        ...(entity.cost !== undefined && {
+          cost: entity.cost + 50,
+          duration: entity.duration + 15,
+        }),
       };
       return HttpResponse.json({ server }, { status: 409 });
     }

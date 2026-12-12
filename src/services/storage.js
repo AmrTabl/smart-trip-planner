@@ -1,4 +1,8 @@
-const KEYS = { trip: 'trip-planner:data', queue: 'trip-planner:queue', prefs: 'trip-planner:prefs' };
+const KEYS = {
+  trip: 'trip-planner:data',
+  queue: 'trip-planner:queue',
+  prefs: 'trip-planner:prefs',
+};
 
 function read(key, fallback) {
   try {

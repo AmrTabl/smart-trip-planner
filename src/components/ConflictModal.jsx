@@ -22,11 +22,19 @@ export default function ConflictModal() {
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id} className="w-full max-w-lg rounded bg-white p-5 dark:bg-slate-800">
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={id}
+        className="w-full max-w-lg rounded bg-white p-5 dark:bg-slate-800"
+      >
         <h2 id={id} className="mb-1 text-lg font-bold">
           Sync conflict (HTTP 409)
         </h2>
-        <p className="mb-3 text-sm">The server has a different version. Differences are highlighted.</p>
+        <p className="mb-3 text-sm">
+          The server has a different version. Differences are highlighted.
+        </p>
         <table className="mb-4 w-full text-left text-sm">
           <thead>
             <tr>
@@ -39,7 +47,10 @@ export default function ConflictModal() {
             {fields.map(([name, a, b]) => {
               const differs = String(a) !== String(b);
               return (
-                <tr key={name} className={differs ? 'bg-yellow-200 font-semibold text-slate-900' : ''}>
+                <tr
+                  key={name}
+                  className={differs ? 'bg-yellow-200 font-semibold text-slate-900' : ''}
+                >
                   <th scope="row">{name}</th>
                   <td>{a}</td>
                   <td>{b}</td>
@@ -52,7 +63,11 @@ export default function ConflictModal() {
           <button type="button" className="btn" onClick={() => resolveConflict('server')}>
             Use Server Version
           </button>
-          <button type="button" className="btn-primary" onClick={() => resolveConflict('mine')}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => resolveConflict('mine')}
+          >
             Keep My Version
           </button>
         </div>
