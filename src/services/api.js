@@ -1,4 +1,5 @@
 // Sends one mutation to the (MSW-mocked) backend. Throws on network failure.
+// force=true adds X-Force so the mock server accepts the write (used by 'Keep My Version')
 export async function pushMutation(mutation, force = false) {
   const res = await fetch('/api/sync', {
     method: 'POST',

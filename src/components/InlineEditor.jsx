@@ -1,9 +1,11 @@
 import { useState } from 'react';
 
+// Click-to-edit text: Enter or blur saves, Esc cancels
 export default function InlineEditor({ value, onSave, label }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
 
+  // Save only when the new text is non-empty and changed
   const commit = () => {
     setEditing(false);
     if (draft.trim() && draft !== value) onSave(draft.trim());

@@ -3,10 +3,12 @@ import { useDialog, TAGS } from '../utils/helpers';
 import { validateActivity } from '../utils/validators';
 import { useTrip } from '../context/TripProvider';
 
+// Form dialog to view/edit an existing activity or add a new one
 export default function ActivityDetailModal({ activity, defaultDayId, onClose }) {
   const { days, addActivity, updateActivity } = useTrip();
   const ref = useDialog(onClose);
   const id = useId();
+  // Local draft of the form (controlled inputs)
   const [form, setForm] = useState({
     title: activity?.title ?? '',
     notes: activity?.notes ?? '',
@@ -24,6 +26,7 @@ export default function ActivityDetailModal({ activity, defaultDayId, onClose })
       tags: form.tags.includes(t) ? form.tags.filter((x) => x !== t) : [...form.tags, t],
     });
 
+  // Validate, then add or update through the context actions
   const submit = (e) => {
     e.preventDefault();
     const found = validateActivity(form);

@@ -1,17 +1,20 @@
 import { useEffect, useRef } from 'react';
 
+// Category tags available for activities, and the supported display currencies
 export const TAGS = ['Transit', 'Food', 'Sightseeing', 'Hotel'];
 export const CURRENCIES = ['L.E.', 'USD', 'EUR'];
 const RATES = { 'L.E.': 1, USD: 0.02, EUR: 0.018 }; // stored costs are always in L.E.
 export const OVERPACKED_MINUTES = 720;
 export const uid = () => crypto.randomUUID();
 
+// Formats minutes for display, e.g. 90 -> '1h 30m'
 export function formatDuration(min) {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return h ? `${h}h${m ? ` ${m}m` : ''}` : `${m}m`;
 }
 
+// Converts a stored L.E. amount into the display currency and formats it
 export function formatMoney(amountLE, currency) {
   const value = amountLE * RATES[currency];
   if (currency === 'L.E.') {
@@ -20,6 +23,7 @@ export function formatMoney(amountLE, currency) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value);
 }
 
+// Sums duration (minutes) and cost for a list of activities (used for rollups)
 export function calcTotals(activities) {
   return activities.reduce(
     (t, a) => ({ duration: t.duration + a.duration, cost: t.cost + a.cost }),
@@ -27,6 +31,7 @@ export function calcTotals(activities) {
   );
 }
 
+// Search matches title or notes; an activity must also have every selected tag
 export function filterActivities(activities, q, tags) {
   const needle = q.trim().toLowerCase();
   return activities.filter(
@@ -36,6 +41,7 @@ export function filterActivities(activities, q, tags) {
   );
 }
 
+// Factory for a day column, with version metadata used for conflict detection
 export const newDay = (title) => ({
   id: uid(),
   title,
@@ -44,6 +50,7 @@ export const newDay = (title) => ({
   lastModifiedAt: Date.now(),
 });
 
+// Factory for an activity card; the defaults are overridden by `data`
 export const newActivity = (data) => ({
   id: uid(),
   title: '',
@@ -56,6 +63,7 @@ export const newActivity = (data) => ({
   lastModifiedAt: Date.now(),
 });
 
+// Starter data used on first run, when nothing is saved yet
 export function makeInitialData() {
   const ideas = newDay('Unscheduled Ideas');
   const day1 = newDay('Day 1: Arrival');
@@ -134,15 +142,18 @@ export function generateSeed() {
 // Focus trap + ESC dismissal + focus restore for dialogs.
 export function useDialog(onClose) {
   const ref = useRef(null);
+  // Keep the latest onClose in a ref so the main effect only runs once
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
   });
   useEffect(() => {
+    // Remember the previously focused element so focus can be restored on close
     const previous = document.activeElement;
     const node = ref.current;
     const sel = 'button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
     node.querySelector(sel)?.focus();
+    // ESC closes the dialog; Tab and Shift+Tab wrap around inside it (focus trap)
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();

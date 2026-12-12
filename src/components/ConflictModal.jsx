@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useDialog } from '../utils/helpers';
 import { useTrip } from '../context/TripProvider';
 
+// Compares my version with the server version; differing rows are highlighted
 export default function ConflictModal() {
   const { conflict, resolveConflict, days } = useTrip();
   const id = useId();
@@ -10,6 +11,7 @@ export default function ConflictModal() {
   const local = mutation.entity;
   const dayName = (d) => days.find((x) => x.id === d)?.title ?? '—';
 
+  // Rows to compare (day columns only have a title)
   const fields =
     mutation.kind === 'day'
       ? [['Title', local.title, server.title]]

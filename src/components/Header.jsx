@@ -2,9 +2,11 @@ import { useMemo } from 'react';
 import { useTrip } from '../context/TripProvider';
 import { CURRENCIES, calcTotals, formatMoney } from '../utils/helpers';
 
+// Trip budget vs spend, scheduled count, currency and theme controls
 export default function Header({ currency, setCurrency, theme, toggleTheme }) {
   const { trip, days, activities, setBudget, pending } = useTrip();
 
+  // Rollups over active (non-archived) days only
   const stats = useMemo(() => {
     const activeIds = new Set(days.filter((d) => !d.archived).map((d) => d.id));
     const scheduled = activities.filter((a) => activeIds.has(a.dayId));

@@ -6,6 +6,7 @@ const STYLES = {
   info: 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900',
 };
 
+// Auto-dismissing notification; the timer is cleaned up on change/unmount
 export default function Toast({ toast, onClose }) {
   useEffect(() => {
     if (!toast) return undefined;

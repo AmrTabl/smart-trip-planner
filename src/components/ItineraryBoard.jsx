@@ -3,8 +3,10 @@ import DayColumn from './DayColumn';
 import { useTrip } from '../context/TripProvider';
 import { calcTotals, filterActivities } from '../utils/helpers';
 
+// Board of day columns: computes filtered cards and per-day totals
 export default function ItineraryBoard({ q, tags, currency, handlers }) {
   const { days, activities, addDay, updateDay, moveActivity } = useTrip();
+  // Deferred search text keeps typing responsive on large lists
   const deferredQ = useDeferredValue(q);
 
   const activeDays = useMemo(() => days.filter((d) => !d.archived), [days]);
@@ -13,6 +15,7 @@ export default function ItineraryBoard({ q, tags, currency, handlers }) {
     [activeDays],
   );
 
+  // Totals use ALL of a day's cards; the displayed list uses the filtered cards
   const columns = useMemo(() => {
     const filtered = filterActivities(activities, deferredQ, tags);
     return activeDays.map((d) => ({
@@ -25,6 +28,7 @@ export default function ItineraryBoard({ q, tags, currency, handlers }) {
   const shownCount = columns.reduce((n, c) => n + c.items.length, 0);
   const filtering = Boolean(deferredQ.trim() || tags.length);
 
+  // Stable handler object so columns and cards don't re-render needlessly
   const colHandlers = useMemo(
     () => ({
       ...handlers,

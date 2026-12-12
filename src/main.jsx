@@ -4,6 +4,7 @@ import App from './App';
 import { worker } from './mocks/browser';
 import './index.css';
 
+// Start the mock server first so fetch calls are intercepted, then render the app
 async function start() {
   try {
     await worker.start({ onUnhandledRequest: 'bypass', quiet: true });

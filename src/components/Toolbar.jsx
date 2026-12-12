@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useTrip } from '../context/TripProvider';
 import { TAGS } from '../utils/helpers';
 
+// Search, tag filters, undo/redo, seed button and error simulation
 export default function Toolbar({ q, setQ, tags, toggleTag, onAdd, resultCount }) {
   const { undo, redo, canUndo, canRedo, seed } = useTrip();
   const [sim, setSim] = useState(() => localStorage.getItem('sim:error') || 'none');
 
+  // Writes the error mode that the MSW handler reads on each request
   const changeSim = (e) => {
     localStorage.setItem('sim:error', e.target.value);
     setSim(e.target.value);

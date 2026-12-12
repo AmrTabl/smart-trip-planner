@@ -1,5 +1,6 @@
 import { Component } from 'react';
 
+// Catches render errors in the tree below and shows a recovery fallback
 export default class ErrorBoundary extends Component {
   state = { error: null };
 

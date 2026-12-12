@@ -1,3 +1,4 @@
+// Returns { field: message }; an empty object means the form is valid
 export function validateActivity(f) {
   const errors = {};
   if (!f.title.trim()) errors.title = 'Title is required.';

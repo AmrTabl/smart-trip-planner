@@ -3,20 +3,24 @@ import ActivityCard from './ActivityCard';
 import InlineEditor from './InlineEditor';
 import { OVERPACKED_MINUTES, formatDuration, formatMoney } from '../utils/helpers';
 
+// Virtualization constants: fixed row height (card + margin), viewport height, card-count threshold
 const ROW = 104; // card height (96) + margin (8)
 const VIEW = 480;
 const VIRTUALIZE_AFTER = 30;
 
+// One day: header with rollups, a drop zone, and a (virtualized) list of cards
 export default function DayColumn({ day, items, totals, days, currency, handlers }) {
   const { onEdit, onDelete, onMove, onRename, onArchive, onAdd } = handlers;
   const [over, setOver] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
 
+  // Windowing: only render the cards in the visible range plus a small buffer
   const virtual = items.length > VIRTUALIZE_AFTER;
   const start = virtual ? Math.max(0, Math.floor(scrollTop / ROW) - 3) : 0;
   const end = virtual
     ? Math.min(items.length, Math.ceil((scrollTop + VIEW) / ROW) + 3)
     : items.length;
+  // More than 12 hours scheduled in this day
   const overpacked = totals.duration > OVERPACKED_MINUTES;
 
   return (

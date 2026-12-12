@@ -1,3 +1,4 @@
+// present = current trip data; past/future = undo/redo stacks; hydrated = loaded from storage
 export const initialState = {
   present: { trip: { name: 'My Trip', budget: 0 }, days: [], activities: [] },
   past: [],
@@ -5,11 +6,13 @@ export const initialState = {
   hydrated: false,
 };
 
+// Replace the item with the same id, or append it if it does not exist
 const upsert = (list, item) =>
   list.some((x) => x.id === item.id)
     ? list.map((x) => (x.id === item.id ? item : x))
     : [...list, item];
 
+// Pure change logic for tracked actions (each one creates an undo history entry)
 function applyChange(p, a) {
   switch (a.type) {
     case 'ADD_DAY':
@@ -25,6 +28,7 @@ function applyChange(p, a) {
       };
     case 'DELETE_ACTIVITY':
       return { ...p, activities: p.activities.filter((x) => x.id !== a.id) };
+    // Remove the card, then re-insert it before `beforeId` (or at the end) in the target day
     case 'MOVE_ACTIVITY': {
       const item = p.activities.find((x) => x.id === a.id);
       if (!item) return p;
@@ -45,12 +49,16 @@ function applyChange(p, a) {
   }
 }
 
+// Wrapper reducer: untracked actions are handled here, tracked ones also record history
 export function tripReducer(state, action) {
   switch (action.type) {
+    // Load saved data; starts with empty history
     case 'HYDRATE':
       return { ...initialState, present: action.data, hydrated: true };
+    // Restore a full snapshot when the server rejects an optimistic change
     case 'ROLLBACK':
       return action.snapshot;
+    // Budget edits are deliberately not part of undo history
     case 'SET_BUDGET':
       return {
         ...state,
@@ -59,6 +67,7 @@ export function tripReducer(state, action) {
           trip: { ...state.present.trip, budget: action.budget },
         },
       };
+    // Replace days/activities with generated data and reset history
     case 'SEED':
       return {
         ...state,
@@ -66,6 +75,7 @@ export function tripReducer(state, action) {
         future: [],
         present: { ...state.present, days: action.days, activities: action.activities },
       };
+    // Insert or replace an entity from conflict resolution (no history entry)
     case 'APPLY_SERVER': {
       const p = state.present;
       const present =
@@ -74,6 +84,7 @@ export function tripReducer(state, action) {
           : { ...p, activities: upsert(p.activities, action.entity) };
       return { ...state, present };
     }
+    // Current state goes to `future`; the last `past` entry becomes current
     case 'UNDO': {
       if (!state.past.length) return state;
       return {
@@ -83,6 +94,7 @@ export function tripReducer(state, action) {
         future: [state.present, ...state.future],
       };
     }
+    // Opposite of UNDO
     case 'REDO': {
       if (!state.future.length) return state;
       return {
@@ -92,6 +104,7 @@ export function tripReducer(state, action) {
         future: state.future.slice(1),
       };
     }
+    // Any tracked change: save the old state to history (max 50 entries) and clear redo
     default: {
       const next = applyChange(state.present, action);
       if (next === state.present) return state;

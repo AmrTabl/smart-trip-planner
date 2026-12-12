@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { formatDuration, formatMoney } from '../utils/helpers';
 
+// One draggable card. Wrapped in React.memo below so it only re-renders when its own props change
 function ActivityCard({ activity, days, currency, onEdit, onDelete, onMove }) {
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- drag targets; keyboard users move cards with the "Move to day" select

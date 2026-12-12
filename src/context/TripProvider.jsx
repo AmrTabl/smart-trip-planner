@@ -19,9 +19,12 @@ import {
   uid,
 } from '../utils/helpers';
 
+// Context shared with the whole app
 const TripContext = createContext(null);
 
+// Builds a sync mutation: what is sent to the server or stored in the offline queue
 const mut = (kind, op, entity) => ({ id: uid(), kind, op, entity });
+// Copy of an entity with a bumped version and a fresh lastModifiedAt
 const touch = (entity, patch) => ({
   ...entity,
   ...patch,
@@ -29,13 +32,16 @@ const touch = (entity, patch) => ({
   lastModifiedAt: Date.now(),
 });
 
+// Owns global state, persistence, optimistic sync and the offline queue
 export function TripProvider({ children }) {
   const [state, dispatch] = useReducer(tripReducer, initialState);
   const [toast, setToast] = useState(null);
   const [conflict, setConflict] = useState(null);
   const [announcement, setAnnouncement] = useState('');
   const [pending, setPending] = useState(() => loadQueue().length);
+  // Ref to the latest state so stable callbacks can read it without being re-created
   const stateRef = useRef(state);
+  // Prevents two queue flushes from running at the same time
   const flushing = useRef(false);
 
   useEffect(() => {
@@ -56,6 +62,7 @@ export function TripProvider({ children }) {
     if (state.hydrated) saveTrip(state.present);
   }, [state.present, state.hydrated]);
 
+  // Small helpers: toast messages and screen-reader announcements
   const notify = useCallback(
     (message, type = 'info') => setToast({ id: uid(), message, type }),
     [],
@@ -63,6 +70,7 @@ export function TripProvider({ children }) {
   const dismissToast = useCallback(() => setToast(null), []);
   const announce = useCallback((m) => setAnnouncement(m), []);
 
+  // Add a mutation to the persisted offline queue
   const enqueue = useCallback((m) => {
     const q = [...loadQueue(), m];
     saveQueue(q);
@@ -72,6 +80,7 @@ export function TripProvider({ children }) {
   // Optimistic sync: UI is already updated; roll back on 500, open modal on 409, queue when offline.
   const send = useCallback(
     async (mutation, snapshot) => {
+      // Offline: keep the optimistic change and queue it for later
       if (!navigator.onLine) {
         enqueue(mutation);
         notify('Offline: change saved locally and queued.', 'info');
@@ -79,6 +88,7 @@ export function TripProvider({ children }) {
       }
       try {
         const { status, data } = await pushMutation(mutation);
+        // 500 -> roll back the optimistic change; 409 -> open the conflict modal
         if (status === 500) {
           dispatch({ type: 'ROLLBACK', snapshot });
           notify('Sync failed (HTTP 500). Your change was reverted.', 'error');
@@ -129,6 +139,7 @@ export function TripProvider({ children }) {
     };
   }, [flush]);
 
+  // Dispatch an action; if it has a mutation, snapshot first so it can be rolled back
   const act = useCallback(
     (action, mutation) => {
       const snapshot = stateRef.current;
@@ -138,6 +149,7 @@ export function TripProvider({ children }) {
     [send],
   );
 
+  // Stable action helpers for components: build the entity, dispatch, then sync
   const actions = useMemo(() => {
     const find = (list, id) => stateRef.current.present[list].find((x) => x.id === id);
     const dayName = (id) => find('days', id)?.title ?? 'day';
@@ -188,6 +200,7 @@ export function TripProvider({ children }) {
     };
   }, [act, announce, notify]);
 
+  // 'server' applies the server copy; 'mine' force-pushes the local copy
   const resolveConflict = useCallback(
     async (choice) => {
       if (!conflict) return;
@@ -211,6 +224,7 @@ export function TripProvider({ children }) {
     [conflict, enqueue, notify],
   );
 
+  // Context value: state, derived flags and actions
   const value = useMemo(
     () => ({
       ...state.present,
@@ -242,6 +256,7 @@ export function TripProvider({ children }) {
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;
 }
 
+// Hook for reading the context (throws if used outside the provider)
 export function useTrip() {
   const ctx = useContext(TripContext);
   if (!ctx) throw new Error('useTrip must be used inside TripProvider');

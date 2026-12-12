@@ -17,14 +17,17 @@ import Toast from './components/Toast';
 import { loadPrefs, savePrefs } from './services/storage';
 import { filterActivities } from './utils/helpers';
 
+// Lazy-loaded modals are built as separate chunks (code splitting)
 const ActivityDetailModal = lazy(() => import('./components/ActivityDetailModal'));
 const ConflictModal = lazy(() => import('./components/ConflictModal'));
 
+// Read the search text and tag filters from the URL
 const readUrl = () => {
   const p = new URLSearchParams(window.location.search);
   return { q: p.get('q') || '', tags: p.getAll('tag') };
 };
 
+// Main screen: owns transient UI state (filters, theme, currency, dialogs)
 function Workspace() {
   const {
     hydrated,
@@ -45,6 +48,7 @@ function Workspace() {
   const [currency, setCurrency] = useState(() => loadPrefs().currency);
   const [modal, setModal] = useState(null); // { activity?, dayId? }
   const [confirm, setConfirm] = useState(null); // { message, label, run }
+  // Deferred search text, used only for the result count
   const deferredQ = useDeferredValue(q);
 
   // State -> URL
@@ -76,6 +80,7 @@ function Workspace() {
     return () => document.documentElement.classList.remove('dark');
   }, [theme, currency]);
 
+  // Default day for quick-add (Ctrl+N)
   const firstDayId = useMemo(() => days.find((d) => !d.archived)?.id, [days]);
   const openAdd = useCallback(
     (dayId) => setModal({ dayId: dayId ?? firstDayId }),
@@ -104,11 +109,13 @@ function Workspace() {
     return () => window.removeEventListener('keydown', onKey);
   }, [undo, redo, openAdd]);
 
+  // Add or remove a tag from the active filters
   const toggleTag = useCallback(
     (t) => setTags((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t])),
     [],
   );
 
+  // Stable callbacks passed down to columns and cards
   const handlers = useMemo(
     () => ({
       onEdit: (activity) => setModal({ activity }),
@@ -129,6 +136,7 @@ function Workspace() {
     [openAdd, deleteActivity, updateDay],
   );
 
+  // Number of cards matching the filters (announced to screen readers)
   const resultCount = useMemo(() => {
     const active = new Set(days.filter((d) => !d.archived).map((d) => d.id));
     return filterActivities(activities, deferredQ, tags).filter((a) =>
@@ -201,6 +209,7 @@ function Workspace() {
   );
 }
 
+// Root: error boundary + global state provider
 export default function App() {
   return (
     <ErrorBoundary>

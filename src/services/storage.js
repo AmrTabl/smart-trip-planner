@@ -4,6 +4,7 @@ const KEYS = {
   prefs: 'trip-planner:prefs',
 };
 
+// Safe localStorage read: returns the fallback if the value is missing or corrupted
 function read(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -13,6 +14,7 @@ function read(key, fallback) {
   }
 }
 
+// Safe localStorage write: failures (e.g. quota) must not crash the app
 function write(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -21,6 +23,7 @@ function write(key, value) {
   }
 }
 
+// Public API: trip data, offline mutation queue and UI preferences
 export const loadTrip = () => read(KEYS.trip, null);
 export const saveTrip = (data) => write(KEYS.trip, data);
 export const loadQueue = () => read(KEYS.queue, []);

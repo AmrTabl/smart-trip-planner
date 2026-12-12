@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useDialog } from '../utils/helpers';
 
+// Confirmation for destructive actions: focus is trapped and ESC cancels
 export default function ConfirmDialog({
   message,
   confirmLabel = 'Delete',
