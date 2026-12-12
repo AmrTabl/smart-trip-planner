@@ -83,30 +83,28 @@ export default function DayColumn({ day, items, totals, days, currency, handlers
           No activities here. Add one or drop a card.
         </p>
       ) : (
-        <ul
-          role="region"
-          aria-label={`Activities for ${day.title}`}
-          tabIndex={0}
-          className="overflow-y-auto"
-          style={{ maxHeight: VIEW }}
-          onScroll={virtual ? (e) => setScrollTop(e.currentTarget.scrollTop) : undefined}
-        >
           <div
-            style={{ paddingTop: start * ROW, paddingBottom: (items.length - end) * ROW }}
+            role="region"
+            aria-label={`Activities for ${day.title}`}
+            tabIndex={0}
+            className="overflow-y-auto"
+            style={{ maxHeight: VIEW }}
+            onScroll={virtual ? (e) => setScrollTop(e.currentTarget.scrollTop) : undefined}
           >
-            {items.slice(start, end).map((a) => (
-              <ActivityCard
-                key={a.id}
-                activity={a}
-                days={days}
-                currency={currency}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onMove={onMove}
-              />
-            ))}
+            <ul style={{ paddingTop: start * ROW, paddingBottom: (items.length - end) * ROW }}>
+              {items.slice(start, end).map((a) => (
+                <ActivityCard
+                  key={a.id}
+                  activity={a}
+                  days={days}
+                  currency={currency}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  onMove={onMove}
+                />
+              ))}
+            </ul>
           </div>
-        </ul>
       )}
     </section>
   );
